@@ -33,7 +33,9 @@
       <div class="hidden md:flex items-center space-x-4">
         <a href="#" class="text-gray-700 hover:text-orange-500"><i class="fas fa-heart"></i></a>
         <a href="#" class="text-gray-700 hover:text-orange-500"><i class="fas fa-shopping-cart"></i></a>
-        <a href="/GESTION-DE STOCK BOOSTRAP/Views/auth/connexion.php" class="text-gray-700 hover:text-orange-500"><i class="fas fa-user"></i></a>
+        <a href="connexion.php" class="text-gray-700 hover:text-orange-500"><i class="fas fa-user"></i></a>
+        <a href="connexion.php" class="text-gray-700 hover:text-orange-500">connexion</i></a>
+        
       </div>
     </div>
 

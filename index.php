@@ -7,11 +7,12 @@
 </head>
 <body>
     <?php
-    require './Views/header.php'
+    require './Views/header.php';
     ?>
+
     <main class="p-4">
     <!-- Ton contenu ici -->
-     
+
   </main>
 </body>
 </html>

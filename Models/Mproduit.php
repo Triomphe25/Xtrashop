@@ -1,6 +1,7 @@
 <?php
 class Produit
 {
+    
     private $con;
 
     private $idproduit;
@@ -49,31 +50,15 @@ class Produit
 
     // Enregistrer un produit
     public function save_product(): mixed {
-        $query = $this->con->prepare("INSERT INTO produits(nom, descriptions, images) VALUES (?, ?, ?)");
+        $query = $this->con->prepare("INSERT INTO produit(nom, descriptions, images) VALUES (?, ?, ?)");
         $query->execute(array($this->nom, $this->description, $this->image));
         return $query;
     }
 
     // Lire les produits
     public function read_product(): mixed {
-        $query = $this->con->query("SELECT * FROM produits");
+        $query = $this->con->query("SELECT * FROM produit");
         return $query->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function read_one($id) {
-        $stmt = $this->con->prepare("SELECT * FROM produit WHERE id = ?");
-        $stmt->execute([$id]);
-        return $stmt->fetch(PDO::FETCH_ASSOC);
-    }
-
-    public function update($id) {
-        $stmt = $this->con->prepare("UPDATE produit SET nom = ?, descriptions = ?, images = ? WHERE idproduit = ?");
-        return $stmt->execute([$this->nom, $this->description, $this->image, $id]);
-    }
-
-    public function delete($id) {
-        $stmt = $this->con->prepare("DELETE FROM produit WHERE idproduit = ?");
-        return $stmt->execute([$id]);
     }
 }
 ?>
