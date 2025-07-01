@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
+
 <body class="bg-gray-100">
 
   <!-- Header fixé en haut -->
@@ -23,7 +25,7 @@
       <!-- Barre de recherche (Desktop uniquement) -->
       <div class="flex-1 mx-4 hidden md:flex">
         <input type="text" placeholder="Rechercher des produits..."
-               class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+          class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-orange-500">
         <button class="bg-orange-500 text-white px-4 py-2 rounded-r-md">
           <i class="fas fa-search"></i>
         </button>
@@ -32,10 +34,17 @@
       <!-- Icônes -->
       <div class="hidden md:flex items-center space-x-4">
         <a href="#" class="text-gray-700 hover:text-orange-500"><i class="fas fa-heart"></i></a>
-        <a href="#" class="text-gray-700 hover:text-orange-500"><i class="fas fa-shopping-cart"></i></a>
+        <!-- Icône Panier avec Badge (desktop) -->
+        <div class="relative">
+          <a href="panier.html" class="text-gray-700 hover:text-orange-500 text-xl">
+            <i class="fas fa-shopping-cart"></i>
+          </a>
+          <span id="cart-count-desktop" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full hidden">10</span>
+        </div>
+
         <a href="connexion.php" class="text-gray-700 hover:text-orange-500"><i class="fas fa-user"></i></a>
         <a href="connexion.php" class="text-gray-700 hover:text-orange-500">connexion</i></a>
-        
+
       </div>
     </div>
 
@@ -72,7 +81,7 @@
   <!-- Menu mobile -->
   <div id="mobileMenu" class="md:hidden hidden bg-white shadow px-4 py-2 space-y-3 mt-[120px]">
     <input type="text" placeholder="Rechercher..."
-           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
 
     <div class="flex gap-3 text-orange-600 text-lg">
       <a href="#"><i class="fas fa-heart"></i></a>
@@ -92,7 +101,7 @@
       <span class="hidden">Bureau</span>
       <span class="hidden">Animaux</span>
       <span class="hidden">Livres</span>
-    </div> 
+    </div>
 
     <button id="toggleMobileCats" class="text-sm text-orange-500 underline">
       Voir toutes les catégories
@@ -138,4 +147,5 @@
   </script>
 
 </body>
+
 </html>
