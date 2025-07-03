@@ -1,33 +1,34 @@
 <?php
-include("../Models/Mutilisateur.php");
-include("../config/Database.php");
+session_start();
+require_once '../config/Database.php';
+require_once '../Models/Mutilisateur.php';
 
-class LoginController {
-    public function login() {
-        if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['connexion'])) {
-            session_start(); // Démarrer la session ici
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim($_POST['email']);
+    $mdp = $_POST['password'];
 
-            $db = (new Database())->connect();
-            $user = new User($db);
+    $db = (new Database())->connect();
+    $user = new User($db);
 
-            $email = htmlspecialchars($_POST['email']);
-            $password = htmlspecialchars($_POST['password']);
+    $stmt = $user->login_user($email, $mdp);
 
-            $stmt = $user->login_user($email, $password);
+    if ($stmt->rowCount() === 1) {
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+        $_SESSION['id'] = $data['id'];
+        $_SESSION['nom'] = $data['nom'];
+        $_SESSION['email'] = $data['email'];
+        $_SESSION['role'] = $data['role'];
 
-            if ($stmt->rowCount() > 0) {
-                $_SESSION['user'] = $stmt->fetch(PDO::FETCH_ASSOC);
-                $_SESSION['alert'] = "✅ Connexion réussie.";
-                header("Location: ../Views/connexion.php"); // page d'accueil après connexion
-                exit();
-            } else {
-                $_SESSION['alert'] = "❌ Email ou mot de passe incorrect.";
-                header("Location: ../Views/login.php");
-                exit();
-            }
+        if ($data['role'] === 'admin') {
+            header("Location: ../Views/admin/dashboard.php"); 
+        } else {
+            header("Location: ../client/accueil.php");
         }
+        exit;
+    } else {
+        $_SESSION['alert'] = "Email ou mot de passe incorrect.";
+        header("Location: ../views/connexion.php");
+        exit;
     }
 }
-
-$controller = new LoginController();
-$controller->login();
+?>

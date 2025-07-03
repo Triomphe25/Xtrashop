@@ -1,50 +1,53 @@
 <?php
-include("../Models/Mutilisateur.php");
-include("../config/Database.php");
+session_start();
+require_once '../config/Database.php';
+require_once '../Models/Mutilisateur.php';
 
-class RegisterController {
-    public function register() {
-        if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['enregistre'])) {
-            $db = (new Database())->connect();
-            $user = new User($db);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['enregistre'])) {
+    $nom = trim($_POST['nom']);
+    $email = trim($_POST['email']);
+    $mdp = $_POST['password'];
+    $confirm = $_POST['confirm_password'];
 
-            $nom = htmlspecialchars($_POST['nom']);
-            $email = htmlspecialchars($_POST['email']);
-            $password = htmlspecialchars($_POST['password']);
-            $confirm_password = htmlspecialchars($_POST['confirm_password']);
-
-            $user->setNom($nom);
-            $user->setEmail($email);
-            $user->setMdp($password);
-
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $this->redirectWithAlert("❌ Email invalide.");
-            }
-
-            if ($user->read_users_by_email($email)->rowCount() > 0) {
-                $this->redirectWithAlert("❌ Cet email est déjà utilisé.");
-            }
-
-            if (sha1($password) !== sha1($confirm_password)) {
-                $this->redirectWithAlert("❌ Les mots de passe ne correspondent pas.");
-            }
-
-            if ($user->register_user()) {
-                $this->redirectWithAlert("✅ Enregistré avec succès !");
-            } else {
-                $this->redirectWithAlert("❌ Échec de l'enregistrement.");
-            }
-        }
+    // Vérification des mots de passe
+    if ($mdp !== $confirm) {
+        $_SESSION['alert'] = "Les mots de passe ne correspondent pas.";
+        header("Location: ../views/register.php");
+        exit;
     }
 
-    private function redirectWithAlert($message) {
-        echo "<script>
-            alert('" . addslashes($message) . "');
-            window.location.href = '../Views/register.php';
-        </script>";
-        exit();
+    $db = (new Database())->connect();
+    $user = new User($db);
+
+    // Vérifie si l'e-mail existe
+    $stmt = $user->read_users_by_email($email);
+    if ($stmt->rowCount() > 0) {
+        $_SESSION['alert'] = "Cet email est déjà utilisé.";
+        header("Location: ../views/register.php");
+        exit;
+    }
+
+    // Déterminer le rôle : admin si nom=admin ET mdp=admin
+    $role = ($nom === 'admin' && $mdp === 'admin') ? 'admin' : 'client';
+
+    // Enregistrer l'utilisateur
+    $user->setNom($nom);
+    $user->setEmail($email);
+    $user->setMdp($mdp);
+
+    $query = "INSERT INTO utilisateurs (nom, email, mot_de_passe, role) VALUES (:nom, :email, :mdp, :role)";
+    $stmt = $db->prepare($query);
+    $stmt->bindParam(':nom', $nom);
+    $stmt->bindParam(':email', $email);
+    $stmt->bindParam(':mdp', sha1($mdp)); // ou password_hash pour + sécurisé
+    $stmt->bindParam(':role', $role);
+
+    if ($stmt->execute()) {
+        $_SESSION['alert'] = "Inscription réussie ! Connecte-toi.";
+        header("Location: ../views/connexion.php");
+    } else {
+        $_SESSION['alert'] = "Erreur lors de l'inscription.";
+        header("Location: ../views/register.php");
     }
 }
-
-$controller = new RegisterController();
-$controller->register();
+?>
