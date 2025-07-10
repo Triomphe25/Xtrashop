@@ -1,10 +1,13 @@
 <?php
 require_once("../Models/Mcategorie.php");
+require_once("../Models/Mproduit.php");
+require_once("../Models/Mstock.php");
+require_once("../Models/Mimage.php");
 require_once("../config/Database.php");
 
 class CategorieController {
 
-    // Ajouter une nouvelle catégorie
+    // Ajouter une catégorie
     public function createCategorie() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['enregistrer'])) {
             $db = (new Database())->connect();
@@ -34,36 +37,59 @@ class CategorieController {
         }
     }
 
-    // Lire toutes les catégories
-    public function listCategories() {
-        $db = (new Database())->connect();
-        $categorie = new Categorie($db);
-        return $categorie->read_categorie();
-    }
+    // Lire les catégories
+public function deleteCategorie($id) {
+    $db = (new Database())->connect();
+    $categorieModel = new Categorie($db);
+    $produitModel = new Produit($db);
+    $stockModel = new Stock($db);
+    $photoModel = new ImageProduit($db);
 
-    // Supprimer une catégorie
-    public function deleteCategorie($id) {
-        $db = (new Database())->connect();
-        $categorie = new Categorie($db);
+    try {
+        // 1. Récupérer les produits liés à cette catégorie
+        $produits = $produitModel->getProduitsByCategorie($id);
 
-        try {
-            if ($categorie->delete_categorie($id)) {
-                echo "<script>
-                    alert('✅ Catégorie supprimée avec succès.');
-                    window.location.href = '../Views/admin/listcategorie.php';
-                </script>";
-            } else {
-                throw new Exception("Impossible de supprimer la catégorie.");
-            }
-        } catch (Exception $e) {
-            echo "<script>
-                alert('❌ Erreur : " . addslashes($e->getMessage()) . "');
-                window.location.href = '../Views/admin/categories.php';
-            </script>";
+        foreach ($produits as $produit) {
+            $produit_id = $produit['id'];
+
+            // 2. Supprimer les photos liées
+            $photoModel->deleteByProduit($produit_id);
+
+            // 3. Supprimer les entrées de stock (entrees_stock)
+            // $stockModel->deleteEntreesStockByProduit($produit_id);
+
+            // 4. Supprimer les sorties de stock (sorties_stock)
+            // $stockModel->deleteSortiesStockByProduit($produit_id);
+
+            // 5. Supprimer le stock courant (stock)
+            // $stockModel->deleteByProduit($produit_id);
+
+            // 6. Supprimer le produit
+            $produitModel->delete($produit_id);
         }
-    }
 
-    // Modifier une catégorie existante
+        // 7. Supprimer la catégorie
+        if ($categorieModel->delete_categorie($id)) {
+            echo "<script>
+                alert('✅ Catégorie supprimée avec succès.');
+                window.location.href = '../Views/admin/listcategorie.php';
+            </script>";
+        } else {
+            throw new Exception("Impossible de supprimer la catégorie.");
+        }
+
+    } catch (Exception $e) {
+        echo "<script>
+            alert('❌ Erreur : " . addslashes($e->getMessage()) . "');
+            window.location.href = '../Views/admin/listcategorie.php';
+        </script>";
+    }
+}
+
+
+
+
+    // Modifier une catégorie
     public function editCategorie() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])) {
             $db = (new Database())->connect();
@@ -96,7 +122,7 @@ class CategorieController {
     }
 }
 
-// Gestion automatique via l'URL
+// Routing automatique
 if (isset($_GET['action'])) {
     $controller = new CategorieController();
 

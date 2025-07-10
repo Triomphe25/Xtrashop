@@ -1,5 +1,5 @@
 <?php
-require_once '../../config/Database.php';
+require_once '../config/Database.php';
 
 try {
     $db = (new Database())->connect();
@@ -49,7 +49,7 @@ try {
                      class="inline-block px-4 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition">
                     ✏️ Modifier
                   </a>
-                  <a href="../../Controllers/CategorieController.php?action=delete&id=<?= $cat['id'] ?>"
+                  <a href="../Controllers/Categoriecontroller.php?action=delete&id=<?= $cat['id'] ?>"
                      onclick="return confirm('Supprimer cette catégorie ?')"
                      class="inline-block px-4 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition">
                     🗑️ Supprimer

@@ -6,12 +6,25 @@
   <title>Ajouter une Catégorie</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen flex items-center justify-center px-4">
+<body class="bg-gray-100 ">
+
+
+
+<?php require 'sidebar.php'; ?>>
+<div class="flex">
+    <!-- Contenu après la sidebar -->
+    <div class="ml-64 w-full flex justify-center items-start mt-24">
+
+    </div>
+</div>
+
+
+
 
   <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8 mt-24">
     <h2 class="text-2xl font-bold text-orange-500 mb-6 text-center">Ajouter une Catégorie</h2>
 
-   <form action="../../Controllers/categoriecontroller.php?action=create_categorie" method="POST" class="space-y-5">
+   <form action="../Controllers/categoriecontroller.php?action=create_categorie" method="POST" class="space-y-5">
 
 
 

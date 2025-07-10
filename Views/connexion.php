@@ -27,7 +27,7 @@ if (isset($_SESSION['alert'])) {
     <p class="text-sm mt-4 text-center">Pas de compte ? <a href="register.php" class="text-orange-500 hover:underline">Créer un compte</a></p>
   </div>
     </section>
-
+<?php require 'footer.php';?>
   
 </body>
 </html>

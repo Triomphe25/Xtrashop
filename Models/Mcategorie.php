@@ -39,10 +39,12 @@ class Categorie
     }
 
     // Lire les catégories
-    public function read_categorie(): mixed {
-        $query = $this->con->query("SELECT * FROM categories");
-        return $query->fetchAll(PDO::FETCH_ASSOC);
-    }
+public function read_categorie(): array {
+    $query = $this->con->query("SELECT * FROM categories");
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
 
     // Supprimer une catégorie
     public function delete_categorie($id): bool {

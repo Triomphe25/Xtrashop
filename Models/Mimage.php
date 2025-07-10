@@ -1,33 +1,36 @@
 <?php
 class ImageProduit {
     private $con;
-    private $idproduit;
-    private $chemin_image;
+    private $id;
+    private $id_prod;
+    private $chemin;
 
-    public function __construct($db_con) {
-        $this->con = $db_con;
+    public function __construct($db) {
+        $this->con = $db;
     }
 
-    public function setIdProduit($idproduit) { $this->idproduit = $idproduit; }
-    public function setCheminImage($chemin) { $this->chemin_image = $chemin; }
+    public function setIdProduit($id) { $this->id_prod = $id; }
+    public function setCheminImage($chemin) { $this->chemin = $chemin; }
 
-    // Enregistrer une image
     public function save(): bool {
-        $query = $this->con->prepare("INSERT INTO photos(id_prod, images) VALUES (?, ?)");
-        return $query->execute([$this->idproduit, $this->chemin_image]);
+        $stmt = $this->con->prepare("INSERT INTO photos(images, id_prod) VALUES (?, ?)");
+        return $stmt->execute([$this->chemin, $this->id_prod]);
     }
 
-    // Obtenir les images d’un produit
-    public function getByProduit($idproduit): array {
-        $query = $this->con->prepare("SELECT * FROM photos WHERE id_prod = ?");
-        $query->execute([$idproduit]);
-        return $query->fetchAll(PDO::FETCH_ASSOC);
+    public function getImagesByProduit($id_produit): array {
+        $stmt = $this->con->prepare("SELECT * FROM photos WHERE id_prod = ?");
+        $stmt->execute([$id_produit]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    public function getImagesByProduit($idProduit) {
-    $stmt = $this->con->prepare("SELECT images FROM photos WHERE id_prod = ?");
-    $stmt->execute([$idProduit]);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    public function deleteImagesByProduit($id_produit): bool {
+        $stmt = $this->con->prepare("DELETE FROM photos WHERE id_prod = ?");
+        return $stmt->execute([$id_produit]);
+    }
+    public function deleteByProduit($produit_id) {
+    $query = "DELETE FROM photos WHERE id_prod = ?";
+    $stmt = $this->con->prepare($query);
+    return $stmt->execute([$produit_id]);
 }
 
 }
-?>

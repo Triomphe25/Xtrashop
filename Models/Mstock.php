@@ -1,24 +1,37 @@
 <?php
 class Stock {
-    private $con;
-    private $produit_id;
-    private $quantite;
+    private $conn;
 
-    public function __construct($db_con) {
-        $this->con = $db_con;
+    public function __construct($db) {
+        $this->conn = $db;
     }
 
-    public function setProduitId($produit_id) {
-        $this->produit_id = $produit_id;
+    public function getStockByProduitId($produit_id) {
+        $query = "SELECT * FROM stock WHERE produit_id = ?";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([$produit_id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function setQuantite($quantite) {
-        $this->quantite = intval($quantite);
+    public function ajouterStock($produit_id, $quantite) {
+        $query = "SELECT quantite FROM stock WHERE produit_id = ?";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([$produit_id]);
+
+        if ($stmt->rowCount() > 0) {
+            $query = "UPDATE stock SET quantite = quantite + ? WHERE produit_id = ?";
+            $stmt = $this->conn->prepare($query);
+            return $stmt->execute([$quantite, $produit_id]);
+        } else {
+            $query = "INSERT INTO stock (produit_id, quantite) VALUES (?, ?)";
+            $stmt = $this->conn->prepare($query);
+            return $stmt->execute([$produit_id, $quantite]);
+        }
     }
 
-    public function enregistrer() {
-        $query = $this->con->prepare("INSERT INTO stock(produit_id, quantite) VALUES (?, ?)");
-        return $query->execute([$this->produit_id, $this->quantite]);
+    public function enregistrerEntreeStock($produit_id, $quantite) {
+        $query = "INSERT INTO entrees_stock (produit_id, quantite, date_entree) VALUES (?, ?, NOW())";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([$produit_id, $quantite]);
     }
 }
-?>

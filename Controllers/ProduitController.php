@@ -1,62 +1,134 @@
 <?php
-require_once '../../config/Database.php';
-require_once '../Models/Mproduit.php';
-require_once '../Models/Mimage.php';
-require_once '../Models/Mstock.php';
+require_once("../Models/Mproduit.php");
+require_once("../Models/Mimage.php");
+require_once("../Models/Mstock.php");
+require_once("../config/Database.php");
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $db = (new Database())->connect();
+class ProduitController {
 
-    // Création du produit
-    $produit = new Produit($db);
-    $produit->setNom($_POST['nom']);
-    $produit->setDescription($_POST['description']);
-    $produit->setPrixUnit($_POST['prix']);
-    $produit->setIdCategorie($_POST['categorie']);
-
-    $idProduit = $produit->save();
-
-    if ($idProduit) {
-        // Stock : on vérifie que la quantité est fournie
-        if (!empty($_POST['quantite']) && intval($_POST['quantite']) > 0) {
-            // Vérifier si ce produit existe déjà dans le stock
-            $stmt = $db->prepare("SELECT * FROM stock WHERE produit_id = ?");
-            $stmt->execute([$idProduit]);
-
-            if ($stmt->rowCount() === 0) {
-                $stock = new Stock($db);
-                $stock->setProduitId($idProduit);
-                $stock->setQuantite($_POST['quantite']);
-                $stock->enregistrer();
-            }
-        }
-
-        // Upload des images
-        $target_dir = "../views/image_prod/";
-        if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
-
-        if (isset($_FILES['images'])) {
-            $images = $_FILES['images'];
+    public function createProduct() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $db = (new Database())->connect();
+            $produit = new Produit($db);
             $imageModel = new ImageProduit($db);
 
-            for ($i = 0; $i < count($images['name']); $i++) {
-                $tmp_name = $images['tmp_name'][$i];
-                $original_name = basename($images['name'][$i]);
-                $safe_name = preg_replace("/[^a-zA-Z0-9\._-]/", "_", $original_name);
-                $filename = uniqid() . "_" . $safe_name;
-                $target_path = $target_dir . $filename;
+            $produit->setNom($_POST['nom']);
+            $produit->setDescription($_POST['description']);
+            $produit->setPrixUnit($_POST['prix']);
+            $produit->setIdCategorie($_POST['categorie']);
 
-                if (move_uploaded_file($tmp_name, $target_path)) {
-                    $imageModel->setIdProduit($idProduit);
-                    $imageModel->setCheminImage($filename);
-                    $imageModel->save();
+            try {
+                $idproduit = $produit->save();
+
+                if ($idproduit) {
+                    if (!empty($_FILES['images']['name'][0])) {
+                        $target_dir = "../views/asset/image_prod/";
+                        foreach ($_FILES['images']['tmp_name'] as $index => $tmpName) {
+                            $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$index]);
+                            $path = $target_dir . $fileName;
+
+                            if (move_uploaded_file($tmpName, $path)) {
+                                $imageModel->setIdProduit($idproduit);
+                                $imageModel->setCheminImage($fileName);
+                                $imageModel->save();
+                            }
+                        }
+                    }
+
+                    echo "<script>alert('Produit ajouté avec succès.'); window.location.href = '../Views/listprod.php';</script>";
+                } else {
+                    throw new Exception("Erreur lors de l'insertion du produit");
                 }
+            } catch (Exception $e) {
+                echo "<script>alert('Erreur : " . addslashes($e->getMessage()) . "'); history.back();</script>";
             }
         }
-
-        echo "<script>alert('Produit ajouté avec succès !'); window.location.href = '../Views/admin/list_produits.php';</script>";
-    } else {
-        echo "<script>alert('Erreur lors de l\\'enregistrement du produit.'); history.back();</script>";
     }
+
+    public function updateProduct() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $db = (new Database())->connect();
+            $produit = new Produit($db);
+            $imageModel = new ImageProduit($db);
+
+            $produit->setId($_POST['id']);
+            $produit->setNom($_POST['nom']);
+            $produit->setDescription($_POST['description']);
+            $produit->setPrixUnit($_POST['prix']);
+            $produit->setIdCategorie($_POST['categorie']);
+
+            try {
+                if ($produit->update()) {
+                    if (!empty($_FILES['images']['name'][0])) {
+                        $imageModel->deleteImagesByProduit($_POST['id']);
+
+                        $target_dir = "../views/asset/image_prod/";
+                        foreach ($_FILES['images']['tmp_name'] as $index => $tmpName) {
+                            $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$index]);
+                            $path = $target_dir . $fileName;
+
+                            if (move_uploaded_file($tmpName, $path)) {
+                                $imageModel->setIdProduit($_POST['id']);
+                                $imageModel->setCheminImage($fileName);
+                                $imageModel->save();
+                            }
+                        }
+                    }
+
+                    echo "<script>alert('Produit modifié avec succès.'); window.location.href = '../Views/listprod.php';</script>";
+                } else {
+                    throw new Exception("Échec de la modification du produit.");
+                }
+            } catch (Exception $e) {
+                echo "<script>alert('Erreur : " . addslashes($e->getMessage()) . "'); history.back();</script>";
+            }
+        }
+    }
+
+    public function deleteProduct() {
+    if (isset($_GET['id'])) {
+        $id = $_GET['id'];
+        $db = (new Database())->connect();
+
+        $produit = new Produit($db);
+        $imageModel = new ImageProduit($db);
+        $stockModel = new Stock($db);
+
+        try {
+            // 1. Supprimer les images du disque
+            $images = $imageModel->getImagesByProduit($id);
+            foreach ($images as $img) {
+                $path = "../views/asset/image_prod/" . $img['images'];
+                if (file_exists($path)) {
+                    unlink($path);
+                }
+            }
+
+            // 2. Supprimer les lignes en base dans le bon ordre :
+            $imageModel->deleteImagesByProduit($id);              // photos
+            // $stockModel->deleteEntreesStockByProduit($id);        // entrees_stock
+            // $stockModel->deleteSortiesStockByProduit($id);        // sorties_stock
+            // $stockModel->deleteByProduit($id);                    // stock
+            $produit->delete($id);                                // produit
+
+            echo "<script>alert('✅ Produit supprimé avec succès.'); window.location.href = '../Views/listprod.php';</script>";
+        } catch (Exception $e) {
+            echo "<script>alert('❌ Erreur lors de la suppression : " . addslashes($e->getMessage()) . "'); history.back();</script>";
+        }
+    }
+}
+
+}
+
+// Routage des actions
+$action = $_GET['action'] ?? null;
+$controller = new ProduitController();
+
+if ($action === 'create') {
+    $controller->createProduct();
+} elseif ($action === 'update') {
+    $controller->updateProduct();
+} elseif ($action === 'delete') {
+    $controller->deleteProduct();
 }
 ?>

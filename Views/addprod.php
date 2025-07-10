@@ -1,6 +1,6 @@
 <?php
 // Récupération des catégories depuis la base
-require_once '../../config/Database.php';
+require_once '../config/Database.php';
 
 $db = (new Database())->connect();
 $stmt = $db->query("SELECT id, nom FROM categories");
@@ -37,7 +37,7 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="w-full max-w-2xl bg-white border border-gray-200 shadow-xl rounded-xl p-8">
       <h2 class="text-2xl font-bold text-orange-500 mb-6">Ajouter un Produit</h2>
 
-      <form action="../../Controllers/ProduitController.php" method="POST" enctype="multipart/form-data" class="space-y-6">
+      <form action="../Controllers/ProduitController.php?action=create" method="POST" enctype="multipart/form-data" class="space-y-6">
 
         <!-- Nom -->
         <div>
