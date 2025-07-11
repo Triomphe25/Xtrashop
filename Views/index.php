@@ -9,16 +9,16 @@
 
 <body>
     <?php
-    require './Views/header.php';
+    require 'header.php';
     ?>
 
     <main class="p-4">
        <?php
-        require './Views/prod.php';
+        require 'prod.php';
        ?>
 
     </main>
-    <?php require './Views/footer.php';
+    <?php require 'footer.php';
     ?>
 </body>
 

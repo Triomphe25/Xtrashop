@@ -5,7 +5,7 @@ require_once '../Models/Mimage.php';
 
 $db = (new Database())->connect();
 $produitModel = new Produit($db);
-$imageModel = new ImageProduit($db);
+$imageModel = new ImageProduit($db); 
 
 // Limite à 10 produits
 $produits = $produitModel->getLimited(10);
