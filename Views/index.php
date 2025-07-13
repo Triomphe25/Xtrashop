@@ -14,7 +14,7 @@
 
     <main class="p-4">
        <?php
-        require 'prod.php';
+        require 'boutique.php';
        ?>
 
     </main>

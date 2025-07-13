@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($data['role'] === 'admin') {
             header("Location: ../Views/dashboard.php"); 
         } else {
-            header("Location: ../index.php");
+            header("Location:index.php");
         }
         exit;
     } else {

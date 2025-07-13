@@ -1,53 +1,90 @@
 <?php
-require_once '../config/Database.php';
-require_once '../Models/Mproduit.php';
-require_once '../Models/Mimage.php';
+session_start();
+include_once 'database.php';
 
-$db = (new Database())->connect();
-$produitModel = new Produit($db);
-$imageModel = new ImageProduit($db); 
-
-// Limite à 10 produits
-$produits = $produitModel->getLimited(10);
+// Supprimer un produit
+if (isset($_GET['del'])) {
+    $id_del = $_GET['del'];
+    unset($_SESSION['panier'][$id_del]);
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Produits récents</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panier</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-gray-100">
+<body class="panier">
+    <a href="index.php" class="link">Boutique</a>
+    <section>
+        <table>
+            <tr>
+                <th></th>
+                <th>Nom</th>
+                <th>Prix</th>
+                <th>Quantité</th>
+                <th>Action</th>
+            </tr>
 
-<section class="max-w-7xl mx-auto px-4 py-10 mt-24">
-  <div class="flex justify-between items-center mb-6">
-    <h2 class="text-2xl font-bold text-gray-900">🆕 Produits disponibles</h2>
-    <a href="all_products.php" class="text-sm text-indigo-600 hover:underline">See everything →</a>
-  </div>
+            <?php
+            $total = 0;
 
-  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
-    <?php foreach ($produits as $produit): ?>
-      <?php
-        $images = $imageModel->getImagesByProduit($produit['id']);
-        $imagePath = isset($images[0]['images']) ? '../views/asset/image_prod/' . $images[0]['images'] : 'https://via.placeholder.com/150';
-      ?>
-      <div class="text-center bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition">
-        <div class="bg-gray-50 rounded-lg overflow-hidden mb-3">
-          <img src="<?= htmlspecialchars($imagePath) ?>" alt="Image" class="w-full h-40 object-contain">
-        </div>
-        <p class="text-sm text-gray-500"><?= htmlspecialchars($produit['id_categorie']) ?></p>
-        <h3 class="font-semibold text-gray-900"><?= htmlspecialchars($produit['nom']) ?></h3>
-        <p class="text-gray-800 font-medium mb-2"><?= number_format($produit['prix_unitaire'], 2) ?> $</p>
+            if (!isset($_SESSION['panier']) || empty($_SESSION['panier'])) {
+                echo "<tr><td colspan='5'>Votre panier est vide</td></tr>";
+            } else {
+                $ids = array_keys($_SESSION['panier']);
+                $produits = mysqli_query($con, "SELECT * FROM produits WHERE id IN (" . implode(',', $ids) . ")");
+                
+                foreach ($produits as $produit):
+                    $id = $produit['id'];
+                    $quantite = $_SESSION['panier'][$id];
+                    $prix = $produit['price'];
+                    $total += $prix * $quantite;
+            ?>
+            <tr>
+                <td><img src="img/<?= $produit['img'] ?>" alt="" width="50"></td>
+                <td><?= htmlspecialchars($produit['name']) ?></td>
+                <td><?= $prix ?> $</td>
+                <td>
+                    <input 
+                        type="number" 
+                        value="<?= $quantite ?>" 
+                        min="1" 
+                        onchange="updateQuantity(<?= $id ?>, this.value)"
+                        style="width: 60px;"
+                    >
+                </td>
+                <td><a href="panier.php?del=<?= $id ?>"><img src="delete.jpg" alt="Supprimer" width="20"></a></td>
+            </tr>
+            <?php endforeach; } ?>
 
-        <button class="bg-orange-500 hover:bg-orange-600 text-white text-sm px-4 py-2 rounded">
-          🛒 Ajouter au panier
-        </button>
-      </div>
-    <?php endforeach; ?>
-  </div>
-</section>
+            <tr class="total">
+                <th colspan="5" id="total">Total : <?= $total ?> $</th>
+            </tr>
+        </table>
+    </section>
 
+    <!-- JavaScript AJAX -->
+    <script>
+        function updateQuantity(id, quantite) {
+            fetch('update_quantity.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'id=' + id + '&quantite=' + quantite
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    // Recharger juste le total (optionnel)
+                    location.reload(); // recharge la page pour actualiser le total
+                } else {
+                    alert("Erreur de mise à jour");
+                }
+            });
+        }
+    </script>
 </body>
 </html>
