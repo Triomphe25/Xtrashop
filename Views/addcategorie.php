@@ -1,29 +1,12 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Ajouter une Catégorie</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 ">
-
-
-
-<?php require 'sidebar.php'; ?>>
-<div class="flex">
-    <!-- Contenu après la sidebar -->
-    <div class="ml-64 w-full flex justify-center items-start mt-24">
-
-    </div>
-</div>
 
 
 
 
-  <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8 mt-24">
-    <h2 class="text-2xl font-bold text-orange-500 mb-6 text-center">Ajouter une Catégorie</h2>
+<?php
+  $page_title = "Ajouter un produit";
 
+ob_start();
+?>
    <form action="../Controllers/categoriecontroller.php?action=create_categorie" method="POST" class="space-y-5">
 
 
@@ -52,6 +35,8 @@
       </div>
     </form>
   </div>
-
-</body>
-</html>
+<!-- Fin du contenu -->
+<?php
+$page_content = ob_get_clean();
+require 'admin_layout.php';
+?>

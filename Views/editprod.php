@@ -1,4 +1,7 @@
 <?php
+ $page_title = "Modifier produit";
+
+ob_start();
 require_once("../Models/Mproduit.php");
 require_once("../Models/Mcategorie.php");
 require_once("../Models/Mimage.php");
@@ -28,16 +31,9 @@ $imageModel = new ImageProduit($db);
 $images = $imageModel->getimagesbyproduit($id);
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <title>Modifier le produit</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 ">
 
- <?php require 'sidebar.php'; ?>>
+ 
+
 
 <div class="flex">
     <!-- Contenu après la sidebar -->
@@ -111,5 +107,7 @@ $images = $imageModel->getimagesbyproduit($id);
     </div>
 </div>
   
-</body>
-</html>
+<?php
+$page_content = ob_get_clean();
+require 'admin_layout.php';
+?>

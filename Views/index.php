@@ -9,7 +9,8 @@
 
 <body>
     <?php
-    require 'header.php';
+     session_start();
+  require 'header.php';
     ?>
 
     <main class="p-4">

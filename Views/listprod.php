@@ -1,4 +1,8 @@
 <?php
+
+$page_title = "liste des produits";
+
+ob_start();
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
@@ -12,20 +16,9 @@ $imageModel = new ImageProduit($db);
 $produits = $produitModel->getAll();
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Liste des Produits</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 min-h-screen">
 
-  <?php require 'sidebar.php'; ?>
-
-  <div class="md:ml-64 p-4">
-    <h1 class="text-2xl sm:text-3xl font-bold text-orange-600 mb-6 text-center">📦 Liste des Produits</h1>
+  <div>
+    <!-- <h1 class="text-2xl sm:text-3xl font-bold text-orange-600 mb-6 text-center">📦 Liste des Produits</h1>  -->
 
     <?php if (!$produits || count($produits) === 0): ?>
       <p class="text-red-500 font-bold text-center">Aucun produit trouvé.</p>
@@ -71,6 +64,7 @@ $produits = $produitModel->getAll();
       </div>
     <?php endif; ?>
   </div>
-
-</body>
-</html>
+<?php
+$page_content = ob_get_clean();
+require 'admin_layout.php';
+?>

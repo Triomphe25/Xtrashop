@@ -1,4 +1,9 @@
-<?php session_start(); ?>
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+  session_start();
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,71 +12,109 @@
   <title>Navbar Alibaba</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .dropdown:hover .dropdown-menu,
+    .dropdown:focus-within .dropdown-menu {
+      display: block;
+    }
+  </style>
 </head>
+
 <body class="bg-gray-100">
 
-<?php $count = array_sum($_SESSION['panier'] ?? []); ?>
+  <?php $count = array_sum($_SESSION['panier'] ?? []); ?>
 
-<header class="bg-white shadow-md">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
-    
-    <!-- Logo -->
-    <div class="text-2xl font-bold text-orange-500">Alibaba</div>
+  <!-- Barre de navigation -->
+  <header class="bg-white shadow-md fixed top-0 left-0 w-full z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-y-4">
 
-    <!-- Barre de recherche (desktop uniquement) -->
-    <div class="flex-1 mx-4 hidden md:flex">
-      <input type="text" placeholder="Rechercher des produits..." 
-             class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-orange-500">
-      <button class="bg-orange-500 text-white px-4 py-2 rounded-r-md hover:bg-orange-600">
-        <i class="fas fa-search"></i>
-      </button>
-    </div>
+      <!-- Logo -->
+      <div class="text-2xl font-bold text-orange-500">Xtra Shop</div>
 
-    <!-- Icônes compte, favoris, panier -->
-    <div class="flex items-center space-x-4">
-      <!-- Connexion/Déconnexion -->
-      <?php if (isset($_SESSION['id'])): ?>
-        <a href="Controllers/deconnexioncontroller.php" class="text-gray-700 hover:text-orange-500">
-          <i class="fas fa-sign-out-alt"></i>
-        </a>
-      <?php else: ?>
-        <a href="connexion.php" class="text-gray-700 hover:text-orange-500">
-          <i class="fas fa-user"></i>
-        </a>
-      <?php endif; ?>
+      <!-- Barre de recherche -->
+      <div class="w-full md:flex-1 md:mx-6">
+        <div class="flex">
+          <input type="text" placeholder="Rechercher des produits..."
+            class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+          <button class="bg-orange-500 text-white px-4 py-2 rounded-r-md hover:bg-orange-600">
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+      </div>
 
-      <!-- Favoris -->
-      <a href="#" class="text-gray-700 hover:text-orange-500">
-        <i class="fas fa-heart"></i>
-      </a>
+      <!-- Icônes -->
+      <div class="flex items-center space-x-4">
 
-      <!-- Panier -->
-      <div class="relative">
-        <a href="panier.php" class="text-gray-700 hover:text-orange-500 text-xl">
-          <i class="fas fa-shopping-cart"></i>
-        </a>
-        <?php if ($count > 0): ?>
-          <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
-            <?= $count ?>
-          </span>
+        <!-- Connexion/Déconnexion -->
+        <?php if (isset($_SESSION['id'])): ?>
+          <a href="../Controllers/deconnexioncontroller.php" class="text-gray-700 hover:text-orange-500 text-sm">
+            <i class="fas fa-sign-out-alt"></i> Déconnexion
+          </a>
+        <?php else: ?>
+          <a href="connexion.php" class="text-gray-700 hover:text-orange-500 text-sm">
+            <i class="fas fa-user"></i> Connexion
+          </a>
         <?php endif; ?>
+
+        <!-- Favoris -->
+        <a href="#" class="text-gray-700 hover:text-orange-500 text-lg">
+          <i class="fas fa-heart"></i>
+        </a>
+
+        <!-- Panier -->
+        <div class="relative">
+          <a href="panier.php" class="text-gray-700 hover:text-orange-500 text-xl">
+            <i class="fas fa-shopping-cart"></i>
+          </a>
+          <?php if ($count > 0): ?>
+            <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
+              <?= $count ?>
+            </span>
+          <?php endif; ?>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Menu Catégories -->
-  <nav class="bg-orange-500 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex space-x-6 overflow-x-auto">
-      <a href="#" class="hover:underline">Électronique</a>
-      <a href="#" class="hover:underline">Mode</a>
-      <a href="#" class="hover:underline">Maison & Jardin</a>
-      <a href="#" class="hover:underline">Beauté</a>
-      <a href="#" class="hover:underline">Sport</a>
-      <a href="#" class="hover:underline">Automobile</a>
-      <a href="#" class="hover:underline">Jouets</a>
+    <!-- Menu Catégories -->
+    <nav class="bg-orange-500 text-white mt-2">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-4 justify-start">
+        <a href="#" class="hover:underline whitespace-nowrap">Électronique</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Mode</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Maison & Jardin</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Beauté</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Sport</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Automobile</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Jouets</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Espace pour éviter que le contenu soit caché -->
+  <div class="pt-40"></div>
+
+  <!-- Cercle avec initiale + menu déroulant -->
+  <?php if (isset($_SESSION['prenom']) || isset($_SESSION['nom'])): 
+    $nom_utilisateur = $_SESSION['prenom'] ?? $_SESSION['nom'];
+    $initiale = strtoupper(substr($nom_utilisateur, 0, 1));
+  ?>
+    <div class="dropdown fixed top-4 right-4 z-50">
+      <!-- Cercle -->
+      <button class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full 
+                     bg-orange-500 text-white font-bold text-base md:text-lg shadow-lg hover:bg-orange-600 transition-all focus:outline-none">
+        <?= $initiale ?>
+      </button>
+
+      <!-- Menu -->
+      <div class="dropdown-menu hidden absolute right-0 mt-2 w-56 bg-white border rounded-md shadow-lg p-4 z-50">
+        <h3 class="text-gray-700 font-semibold mb-3">Bonjour, <?= htmlspecialchars($nom_utilisateur) ?></h3>
+        <ul class="space-y-2">
+          <li><a href="commandes.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-box"></i> Mes commandes</a></li>
+          <li><a href="messages.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-envelope"></i> Messages</a></li>
+          <li><a href="favoris.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-heart"></i> Mes favoris</a></li>
+        </ul>
+      </div>
     </div>
-  </nav>
-</header>
+  <?php endif; ?>
 
-<!-- Espace pour éviter que le contenu soit caché par la navbar fixe -->
-<div class="pt-24"></div>
+</body>
+</html>

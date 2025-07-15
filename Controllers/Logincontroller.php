@@ -20,9 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['role'] = $data['role'];
 
         if ($data['role'] === 'admin') {
-            header("Location: ../Views/dashboard.php"); 
+            header("Location: ../Views/admin_layout.php"); 
         } else {
-            header("Location:index.php");
+            header("Location: ../Views/index.php");
         }
         exit;
     } else {

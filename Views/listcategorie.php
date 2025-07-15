@@ -1,4 +1,8 @@
 <?php
+
+$page_title = "liste des categories";
+
+ob_start();
 require_once '../config/Database.php';
 
 try {
@@ -9,19 +13,10 @@ try {
     die("Erreur de connexion ou de requête : " . $e->getMessage());
 }
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <title>Liste des Catégories</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 text-gray-800 min-h-screen p-8">
-
   <div class="max-w-6xl mx-auto bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
     <!-- EN-TÊTE -->
     <div class="bg-orange-500 px-6 py-5 flex justify-between items-center text-white">
-      <h1 class="text-2xl font-bold">📂 Liste des Catégories</h1>
+      <h1 class="text-2xl font-bold"></h1>
       <a href="addcategorie.php"
          class="bg-white text-orange-600 font-semibold px-4 py-2 rounded hover:bg-orange-100 transition duration-200">
         ➕ Ajouter
@@ -66,6 +61,8 @@ try {
       </table>
     </div>
   </div>
-
-</body>
-</html>
+<!-- Fin du contenu -->
+<?php
+$page_content = ob_get_clean();
+require 'admin_layout.php';
+?>

@@ -1,4 +1,8 @@
 <?php
+
+$page_title = "approvisioner un produit";
+
+ob_start();
 require_once('../config/Database.php');
 require_once('../Models/Mproduit.php');
 require_once('../Models/Mstock.php');
@@ -17,14 +21,7 @@ if (isset($_GET['id'])) {
     exit;
 }
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Approvisionner</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 p-6">
+
     <div class="max-w-lg mx-auto bg-white p-6 rounded shadow">
         <h2 class="text-2xl font-bold mb-4 text-center">Approvisionnement</h2>
 
@@ -54,5 +51,7 @@ if (isset($_GET['id'])) {
             btn.innerText = "Traitement...";
         });
     </script>
-</body>
-</html>
+<?php
+$page_content = ob_get_clean();
+require 'admin_layout.php';
+?>

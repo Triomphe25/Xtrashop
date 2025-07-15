@@ -1,4 +1,11 @@
+
 <?php
+
+?>
+<?php
+$page_title = "Ajouter un produit";
+
+ob_start();
 // Récupération des catégories depuis la base
 require_once '../config/Database.php';
 
@@ -7,30 +14,7 @@ $stmt = $db->query("SELECT id, nom FROM categories");
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Ajouter un Produit</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 min-h-screen">
 
-  <!-- NAVBAR -->
-  <nav class="fixed top-0 w-full bg-gray-900 text-white shadow z-50">
-    <div class="max-w-7xl mx-auto flex justify-between items-center px-6 py-3">
-      <div class="text-xl font-bold text-orange-500">AmazonClone</div>
-      <a href="panier.php" class="relative flex items-center space-x-2 px-3 py-2 hover:bg-gray-800 rounded">
-        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 8h14l-2-8M10 21a1 1 0 102 0"></path>
-        </svg>
-        <span id="cart-count" class="absolute top-0 left-5 bg-orange-500 text-xs font-bold px-1.5 rounded-full">1</span>
-        <span class="text-sm font-semibold">Panier</span>
-      </a>
-    </div>
-  </nav>
 
   <!-- FORMULAIRE -->
   <div class="pt-32 px-4 flex justify-center">
@@ -120,5 +104,10 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     });
   </script>
 
-</body>
-</html>
+  <!-- Fin du contenu -->
+<?php
+$page_content = ob_get_clean();
+require 'admin_layout.php';
+?>
+
+
