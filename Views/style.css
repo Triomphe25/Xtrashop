@@ -49,10 +49,16 @@ span {
 /* Grille produit */
 .product_list {
     margin: 100px auto;
-    width: 70%;
+    width: 90%;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(2, 1fr); /* 2 produits sur téléphone */
     grid-gap: 25px;
+}
+
+@media (min-width: 768px) {
+    .product_list {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* sur tablette/PC */
+    }
 }
 .product {
     background-color: #fff;
