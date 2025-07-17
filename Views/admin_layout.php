@@ -18,7 +18,7 @@
       <a href="dashboard.php" class="block py-2 px-3 rounded hover:bg-gray-800">📊 Tableau de bord</a>
       <a href="addprod.php" class="block py-2 px-3 rounded hover:bg-gray-800">➕ Ajouter Produit</a>
       <a href="listcategorie.php" class="block py-2 px-3 rounded hover:bg-gray-800">📁 Catégories</a>
-      <a href="listprod.php" class="block py-2 px-3 rounded hover:bg-gray-800">📦 Produits</a>
+      <a href="liste_produits.php" class="block py-2 px-3 rounded hover:bg-gray-800">📦 Produits</a>
       <a href="liste_commandes.php" class="block py-2 px-3 rounded hover:bg-gray-800">🛒 Commandes</a>
       <a href="users.php" class="block py-2 px-3 rounded hover:bg-gray-800">👥 Utilisateurs</a>
       <a href="../Controllers/deconnexioncontroller.php" class="mt-auto block py-2 px-3 rounded hover:bg-red-600 text-red-300">🚪 Déconnexion</a>

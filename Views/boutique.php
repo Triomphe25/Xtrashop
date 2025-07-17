@@ -1,6 +1,6 @@
 <?php 
-if( session_status()=== PHP_SESSION_NONE){
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
 require_once "../config/Database.php";
 
@@ -18,26 +18,28 @@ $conn = $db->connect();
 </head>
 <body>
 
-<!-- Afficher le nombre de produits dans le panier -->
-<!-- <a href="panier.php" class="link">Panier <span><?= array_sum($_SESSION['panier'] ?? []) ?></span></a> -->
-
 <section class="product_list">
 
 <?php 
-// Requête pour récupérer tous les produits
-$stmt = $conn->prepare("SELECT * FROM produits");
+// Requête : produits en stock avec quantité > 0
+$stmt = $conn->prepare("
+    SELECT p.* 
+    FROM produits p
+    JOIN stock s ON p.id = s.produit_id
+    WHERE s.quantite > 0
+");
 $stmt->execute();
 $produits = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-foreach($produits as $row) {
+foreach ($produits as $row) {
     $id_produit = $row['id'];
 
-    // Récupérer la première image du produit
+    // Récupérer la première image
     $img_stmt = $conn->prepare("SELECT images FROM photos WHERE id_prod = :id LIMIT 1");
     $img_stmt->bindParam(':id', $id_produit, PDO::PARAM_INT);
     $img_stmt->execute();
     $img_row = $img_stmt->fetch(PDO::FETCH_ASSOC);
-    $image = $img_row ? $img_row['images'] : 'default.jpg'; // image par défaut
+    $image = $img_row ? $img_row['images'] : 'default.jpg';
 ?> 
 
     <form action="" class="product">

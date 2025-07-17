@@ -6,44 +6,50 @@ require_once("../config/Database.php");
 
 class ProduitController {
 
-    public function createProduct() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $db = (new Database())->connect();
-            $produit = new Produit($db);
-            $imageModel = new ImageProduit($db);
+public function createProduct() {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $db = (new Database())->connect();
+        $produit = new Produit($db);
+        $imageModel = new ImageProduit($db);
+        $stockModel = new Stock($db); // ➕ Ajout du modèle Stock
 
-            $produit->setNom($_POST['nom']);
-            $produit->setDescription($_POST['description']);
-            $produit->setPrixUnit($_POST['prix']);
-            $produit->setIdCategorie($_POST['categorie']);
+        $produit->setNom($_POST['nom']);
+        $produit->setDescription($_POST['description']);
+        $produit->setPrixUnit($_POST['prix']);
+        $produit->setIdCategorie($_POST['categorie']);
 
-            try {
-                $idproduit = $produit->save();
+        try {
+            $idproduit = $produit->save();
 
-                if ($idproduit) {
-                    if (!empty($_FILES['images']['name'][0])) {
-                        $target_dir = "../views/asset/image_prod/";
-                        foreach ($_FILES['images']['tmp_name'] as $index => $tmpName) {
-                            $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$index]);
-                            $path = $target_dir . $fileName;
+            if ($idproduit) {
+                // 👇 Insère dans le stock avec quantite = 0 (remplace le trigger)
+                $stockModel->initialiserStock($idproduit);
 
-                            if (move_uploaded_file($tmpName, $path)) {
-                                $imageModel->setIdProduit($idproduit);
-                                $imageModel->setCheminImage($fileName);
-                                $imageModel->save();
-                            }
+                // ➕ Enregistrement des images
+                if (!empty($_FILES['images']['name'][0])) {
+                    $target_dir = "../Views/asset/image_prod/";
+                    foreach ($_FILES['images']['tmp_name'] as $index => $tmpName) {
+                        $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$index]);
+                        $path = $target_dir . $fileName;
+
+                        if (move_uploaded_file($tmpName, $path)) {
+                            $imageModel->setIdProduit($idproduit);
+                            $imageModel->setCheminImage($fileName);
+                            $imageModel->save();
                         }
                     }
-
-                    echo "<script>alert('Produit ajouté avec succès.'); window.location.href = '../Views/listprod.php';</script>";
-                } else {
-                    throw new Exception("Erreur lors de l'insertion du produit");
                 }
-            } catch (Exception $e) {
-                echo "<script>alert('Erreur : " . addslashes($e->getMessage()) . "'); history.back();</script>";
+
+                echo "<script>alert('Produit ajouté avec succès.'); window.location.href = '../Views/listprod.php';</script>";
+            } else {
+                throw new Exception("Erreur lors de l'insertion du produit");
             }
+        } catch (Exception $e) {
+            echo "<script>alert('Erreur : " . addslashes($e->getMessage()) . "'); history.back();</script>";
         }
     }
+}
+
 
     public function updateProduct() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -62,7 +68,7 @@ class ProduitController {
                     if (!empty($_FILES['images']['name'][0])) {
                         $imageModel->deleteImagesByProduit($_POST['id']);
 
-                        $target_dir = "../views/asset/image_prod/";
+                        $target_dir = "../Views/asset/image_prod/";
                         foreach ($_FILES['images']['tmp_name'] as $index => $tmpName) {
                             $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$index]);
                             $path = $target_dir . $fileName;
@@ -98,7 +104,7 @@ class ProduitController {
             // 1. Supprimer les images du disque
             $images = $imageModel->getImagesByProduit($id);
             foreach ($images as $img) {
-                $path = "../views/asset/image_prod/" . $img['images'];
+                $path = "../Views/asset/image_prod/" . $img['images'];
                 if (file_exists($path)) {
                     unlink($path);
                 }

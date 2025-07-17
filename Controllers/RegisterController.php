@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['enregistre'])) {
     // Vérification des mots de passe
     if ($mdp !== $confirm) {
         $_SESSION['alert'] = "Les mots de passe ne correspondent pas.";
-        header("Location: ../views/register.php");
+        header("Location: ../Views/register.php");
         exit;
     }
 
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['enregistre'])) {
     $stmt = $user->read_users_by_email($email);
     if ($stmt->rowCount() > 0) {
         $_SESSION['alert'] = "Cet email est déjà utilisé.";
-        header("Location: ../views/register.php");
+        header("Location: ../Views/register.php");
         exit;
     }
 
@@ -44,10 +44,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['enregistre'])) {
 
     if ($stmt->execute()) {
         $_SESSION['alert'] = "Inscription réussie ! Connecte-toi.";
-        header("Location: ../views/connexion.php");
+        header("Location: ../Views/connexion.php");
     } else {
         $_SESSION['alert'] = "Erreur lors de l'inscription.";
-        header("Location: ../views/register.php");
+        header("Location: ../Views/register.php");
     }
 }
 ?>
