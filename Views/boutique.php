@@ -19,29 +19,43 @@ $conn = $db->connect();
 <body>
 
 <section class="product_list">
+<?php
+$query = isset($_GET['query']) ? htmlspecialchars($_GET['query']) : '';
 
-<?php 
-// Requête : produits en stock avec quantité > 0
-$stmt = $conn->prepare("
-    SELECT p.* 
-    FROM produits p
-    JOIN stock s ON p.id = s.produit_id
-    WHERE s.quantite > 0
-");
-$stmt->execute();
+if (!empty($query)) {
+    // Recherche par nom
+    $stmt = $conn->prepare("
+        SELECT p.* 
+        FROM produits p
+        JOIN stock s ON p.id = s.produit_id
+        WHERE s.quantite > 0 AND p.nom LIKE :query
+    ");
+    $stmt->execute(['query' => '%' . $query . '%']);
+    echo "<h2>Résultats pour : <strong>$query</strong></h2>";
+} else {
+    // Affichage par défaut : tous les produits avec stock > 0
+    $stmt = $conn->prepare("
+        SELECT p.* 
+        FROM produits p
+        JOIN stock s ON p.id = s.produit_id
+        WHERE s.quantite > 0
+    ");
+    $stmt->execute();
+}
+
 $produits = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-foreach ($produits as $row) {
-    $id_produit = $row['id'];
+if ($produits) {
+    foreach ($produits as $row) {
+        $id_produit = $row['id'];
 
-    // Récupérer la première image
-    $img_stmt = $conn->prepare("SELECT images FROM photos WHERE id_prod = :id LIMIT 1");
-    $img_stmt->bindParam(':id', $id_produit, PDO::PARAM_INT);
-    $img_stmt->execute();
-    $img_row = $img_stmt->fetch(PDO::FETCH_ASSOC);
-    $image = $img_row ? $img_row['images'] : 'default.jpg';
+        // Récupérer la première image
+        $img_stmt = $conn->prepare("SELECT images FROM photos WHERE id_prod = :id LIMIT 1");
+        $img_stmt->bindParam(':id', $id_produit, PDO::PARAM_INT);
+        $img_stmt->execute();
+        $img_row = $img_stmt->fetch(PDO::FETCH_ASSOC);
+        $image = $img_row ? $img_row['images'] : 'default.jpg';
 ?> 
-
     <form action="" class="product">
         <div class="image_product">
             <img src="asset/image_prod/<?php echo htmlspecialchars($image); ?>" alt="">
@@ -52,9 +66,34 @@ foreach ($produits as $row) {
             <a href="ajouter_panier.php?id=<?php echo $row['id']; ?>" class="id_product">Ajouter au panier</a>
         </div>
     </form>
-
-<?php } ?>
-
+<?php 
+    }
+} else {
+    echo "<p style='color:red;'>Aucun produit trouvé.</p>";
+}
+?>
 </section>
+
 </body>
 </html>
+
+<script>
+  const input = document.getElementById('searchInput');
+  const productList = document.querySelector('.product_list');
+
+  input.addEventListener('keyup', () => {
+    const query = input.value;
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "search_ajax.php", true);
+    xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+
+    xhr.onload = () => {
+      if (xhr.status === 200) {
+        productList.innerHTML = xhr.responseText;
+      }
+    };
+
+    xhr.send("query=" + encodeURIComponent(query));
+  });
+</script>
