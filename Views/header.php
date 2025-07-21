@@ -1,9 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
   session_start();
-  
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -34,16 +32,15 @@ if (session_status() === PHP_SESSION_NONE) {
       <div class="text-2xl font-bold text-orange-500">Xtra Shop</div>
 
       <!-- Barre de recherche -->
-<div class="w-full md:flex-1 md:mx-6">
-  <div class="flex">
-    <input type="text" id="searchInput" placeholder="Rechercher des produits..."
-      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
-  </div>
-</div>
-
-
-
-
+      <div class="w-full md:flex-1 md:mx-6">
+        <div class="flex">
+          <input type="text" placeholder="Rechercher des produits..."
+            class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+          <button class="bg-orange-500 text-white px-4 py-2 rounded-r-md hover:bg-orange-600">
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+      </div>
 
       <!-- Icônes -->
       <div class="flex items-center space-x-4">
@@ -78,26 +75,19 @@ if (session_status() === PHP_SESSION_NONE) {
       </div>
     </div>
 
-   <!-- Menu Catégories -->
-<?php
-require_once "../config/Database.php";
-$db = new Database();
-$conn = $db->connect();
-
-$cat_stmt = $conn->query("SELECT * FROM categories");
-$categories = $cat_stmt->fetchAll(PDO::FETCH_ASSOC);
-?>
-
-<nav class="bg-orange-500 text-white mt-2">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-4 justify-start" id="categoryMenu">
-    <?php foreach ($categories as $cat): ?>
-      <a href="#" class="hover:underline whitespace-nowrap category-link" data-id="<?= $cat['id']; ?>">
-        <?= htmlspecialchars($cat['nom']); ?>
-      </a>
-    <?php endforeach; ?>
-  </div>
-</nav>
-
+    <!-- Menu Catégories -->
+    <nav class="bg-orange-500 text-white mt-2">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-4 justify-start">
+        <a href="#" class="hover:underline whitespace-nowrap">Électronique</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Mode</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Maison & Jardin</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Beauté</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Sport</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Automobile</a>
+        <a href="#" class="hover:underline whitespace-nowrap">Jouets</a>
+      </div>
+    </nav>
+  </header>
 
   <!-- Espace pour éviter que le contenu soit caché -->
   <div class="pt-40"></div>
