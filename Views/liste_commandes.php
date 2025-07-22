@@ -48,21 +48,21 @@ $commandes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($commandes as $commande): ?>
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="p-4 whitespace-nowrap"><?= htmlspecialchars($commande['date_achat']) ?></td>
-                        <td class="p-4"><?= number_format($commande['total'], 2) ?> €</td>
-                        <td class="p-4"><?= intval($commande['nb_produits']) ?></td>
-                        <td class="p-4">
-                            <a href="detail_commande.php?id=<?= $commande['id'] ?>"
-                               class="text-blue-600 hover:underline">
-                               Voir détails
-                            </a>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-
-                    <?php if (empty($commandes)): ?>
+                    <?php if (!empty($commandes)): ?>
+                        <?php foreach ($commandes as $commande): ?>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="p-4 whitespace-nowrap"><?= htmlspecialchars($commande['date_achat']) ?></td>
+                            <td class="p-4"><?= number_format($commande['total'], 2) ?> €</td>
+                            <td class="p-4"><?= intval($commande['nb_produits']) ?></td>
+                            <td class="p-4">
+                                <a href="detail_commande.php?id=<?= $commande['id'] ?>"
+                                   class="text-blue-600 hover:underline">
+                                   Voir détails
+                                </a>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
                     <tr>
                         <td colspan="4" class="text-center p-6 text-gray-500">
                             Aucune commande trouvée.
@@ -81,5 +81,5 @@ $commandes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <?php
 $page_content = ob_get_clean();
-require 'admin_layout.php';
+require 'admin_layout.php'; // ⚠️ Vérifie bien ce chemin
 ?>

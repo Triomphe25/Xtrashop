@@ -1,87 +1,101 @@
 <?php
 session_start();
-
-// Vérifie si l'utilisateur est connecté
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
-    exit();
-}
-
-if (!isset($_GET['id'])) {
-    die("Commande non spécifiée.");
-}
-
 require_once '../config/Database.php';
+
+if (!isset($_SESSION['id'])) {
+    header('Location: ../login.php');
+    exit;
+}
+
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    echo "Commande invalide.";
+    exit;
+}
+
+$commande_id = $_GET['id'];
+
 $db = new Database();
 $conn = $db->connect();
 
-$commande_id = $_GET['id'];
-$user_id = $_SESSION['user_id'];
+// Sécurité : empêcher un client de voir une commande d’un autre client
+$role = $_SESSION['role'];
+$user_id = $_SESSION['id'];
 
-// 🔐 Récupérer la commande UNIQUEMENT si elle appartient à l'utilisateur
-$stmt_commande = $conn->prepare("SELECT * FROM achats WHERE id = ? AND id_user = ?");
-$stmt_commande->execute([$commande_id, $user_id]);
-$commande = $stmt_commande->fetch(PDO::FETCH_ASSOC);
+if ($role === 'client') {
+    $stmtCheck = $conn->prepare("SELECT id FROM achats WHERE id = :id AND id_user = :user_id");
+    $stmtCheck->execute(['id' => $commande_id, 'user_id' => $user_id]);
 
-if (!$commande) {
-    die("Commande introuvable ou non autorisée.");
+    if ($stmtCheck->rowCount() === 0) {
+        echo "Accès non autorisé.";
+        exit;
+    }
 }
 
-// Récupérer les produits associés à la commande
-$stmt_produits = $conn->prepare("
-    SELECT p.nom, ap.quantite, ap.prix_unitaire, (ap.quantite * ap.prix_unitaire) AS sous_total
+// Récupération des infos de la commande
+$stmt = $conn->prepare("
+    SELECT a.*, u.nom as nom_user
+    FROM achats a
+    JOIN utilisateurs u ON a.id_user = u.id
+    WHERE a.id = :id
+");
+$stmt->execute(['id' => $commande_id]);
+$commande = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// Récupération des produits de la commande
+$stmt = $conn->prepare("
+    SELECT ap.quantite, ap.prix_unitaire AS prix, p.nom
     FROM achats_produits ap
     JOIN produits p ON ap.id_produit = p.id
-    WHERE ap.id_achat = ?
+    WHERE ap.id_achat = :id
 ");
-$stmt_produits->execute([$commande_id]);
-$produits = $stmt_produits->fetchAll(PDO::FETCH_ASSOC);
+$stmt->execute(['id' => $commande_id]);
+$produits = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Détail Commande #<?= $commande_id ?></title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails de la commande</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 p-6">
+    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6">
+        <h1 class="text-2xl font-bold mb-4 text-center">🧾 Facture de la commande #<?= htmlspecialchars($commande['id']) ?></h1>
 
-    <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-lg border-l-8 border-orange-500">
-        <h1 class="text-2xl font-bold text-orange-600 mb-4">🛒 Détail de la commande #<?= $commande_id ?></h1>
-        <p class="text-sm text-gray-500 mb-4">Date : <?= date('d/m/Y H:i', strtotime($commande['date_achat'])) ?></p>
+        <div class="mb-4">
+            <p><strong>Client :</strong> <?= htmlspecialchars($commande['nom_user']) ?></p>
+            <p><strong>Date :</strong> <?= htmlspecialchars($commande['date_achat']) ?></p>
+            <p><strong>Total :</strong> <?= number_format($commande['total'], 2) ?> $</p>
+        </div>
 
-        <table class="w-full border-collapse text-sm mb-6">
+        <h2 class="text-lg font-semibold mb-2">🛒 Produits commandés :</h2>
+        <table class="w-full table-auto border border-gray-300">
             <thead>
-                <tr class="bg-orange-100 text-orange-800">
-                    <th class="border p-2 text-left">Produit</th>
-                    <th class="border p-2 text-right">Quantité</th>
-                    <th class="border p-2 text-right">Prix unitaire (€)</th>
-                    <th class="border p-2 text-right">Sous-total (€)</th>
+                <tr class="bg-gray-200">
+                    <th class="px-4 py-2 text-left">Produit</th>
+                    <th class="px-4 py-2 text-left">Quantité</th>
+                    <th class="px-4 py-2 text-left">Prix unitaire</th>
+                    <th class="px-4 py-2 text-left">Total</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($produits as $prod): ?>
-                <tr class="hover:bg-gray-50">
-                    <td class="border p-2"><?= htmlspecialchars($prod['nom']) ?></td>
-                    <td class="border p-2 text-right"><?= $prod['quantite'] ?></td>
-                    <td class="border p-2 text-right"><?= number_format($prod['prix_unitaire'], 2) ?></td>
-                    <td class="border p-2 text-right"><?= number_format($prod['sous_total'], 2) ?></td>
-                </tr>
+                    <tr class="border-t">
+                        <td class="px-4 py-2"><?= htmlspecialchars($prod['nom']) ?></td>
+                        <td class="px-4 py-2"><?= $prod['quantite'] ?></td>
+                        <td class="px-4 py-2"><?= number_format($prod['prix'], 2) ?> $</td>
+                        <td class="px-4 py-2"><?= number_format($prod['prix'] * $prod['quantite'], 2) ?> $</td>
+                    </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
 
-        <p class="text-right text-lg font-semibold text-orange-700">Total : <?= number_format($commande['total'], 2) ?> €</p>
-
         <div class="mt-6 text-center">
-            <a href="recu.php?id=<?= $commande_id ?>" target="_blank"
-               class="bg-orange-500 hover:bg-orange-600 text-white py-2 px-6 rounded shadow">
-               🧾 Générer le reçu
-            </a>
+            <button onclick="window.print()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+                🖨️ Imprimer la facture
+            </button>
         </div>
     </div>
-
 </body>
 </html>
