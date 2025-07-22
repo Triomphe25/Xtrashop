@@ -34,8 +34,8 @@ if (session_status() === PHP_SESSION_NONE) {
       <!-- Barre de recherche -->
       <div class="w-full md:flex-1 md:mx-6">
         <div class="flex">
-          <input type="text" placeholder="Rechercher des produits..."
-            class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+           <input type="text" id="searchInput" placeholder="Rechercher des produits..."
+      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
           <button class="bg-orange-500 text-white px-4 py-2 rounded-r-md hover:bg-orange-600">
             <i class="fas fa-search"></i>
           </button>
