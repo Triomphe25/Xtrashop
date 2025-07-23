@@ -6,6 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,8 +35,8 @@ if (session_status() === PHP_SESSION_NONE) {
       <!-- Barre de recherche -->
       <div class="w-full md:flex-1 md:mx-6">
         <div class="flex">
-           <input type="text" id="searchInput" placeholder="Rechercher des produits..."
-      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+          <input type="text" id="searchInput" placeholder="Rechercher des produits..."
+            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
           <button class="bg-orange-500 text-white px-4 py-2 rounded-r-md hover:bg-orange-600">
             <i class="fas fa-search"></i>
           </button>
@@ -76,24 +77,40 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
 
     <!-- Menu Catégories -->
-    <nav class="bg-orange-500 text-white mt-2">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-4 justify-start">
-        <a href="#" class="hover:underline whitespace-nowrap">Électronique</a>
-        <a href="#" class="hover:underline whitespace-nowrap">Mode</a>
-        <a href="#" class="hover:underline whitespace-nowrap">Maison & Jardin</a>
-        <a href="#" class="hover:underline whitespace-nowrap">Beauté</a>
-        <a href="#" class="hover:underline whitespace-nowrap">Sport</a>
-        <a href="#" class="hover:underline whitespace-nowrap">Automobile</a>
-        <a href="#" class="hover:underline whitespace-nowrap">Jouets</a>
-      </div>
-    </nav>
+   <?php
+require_once '../config/Database.php';
+$db = new Database();
+$conn = $db->connect();
+
+// Récupérer uniquement les catégories avec des produits en stock
+$categories = $conn->query("
+  SELECT c.id, c.nom
+  FROM categories c
+  JOIN produits p ON c.id = p.id_categorie
+  JOIN stock s ON p.id = s.produit_id
+  WHERE s.quantite > 0
+  GROUP BY c.id, c.nom
+")->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+
+<nav class="bg-orange-500 text-white mt-2">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-4 justify-start">
+    <?php foreach ($categories as $cat): ?>
+      <a href="boutique.php?cat_id=<?= $cat['id'] ?>" class="hover:underline whitespace-nowrap">
+        <?= htmlspecialchars($cat['nom']) ?>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</nav>
+
   </header>
 
   <!-- Espace pour éviter que le contenu soit caché -->
   <div class="pt-40"></div>
 
   <!-- Cercle avec initiale + menu déroulant -->
-  <?php if (isset($_SESSION['prenom']) || isset($_SESSION['nom'])): 
+  <?php if (isset($_SESSION['prenom']) || isset($_SESSION['nom'])):
     $nom_utilisateur = $_SESSION['prenom'] ?? $_SESSION['nom'];
     $initiale = strtoupper(substr($nom_utilisateur, 0, 1));
   ?>
@@ -108,7 +125,7 @@ if (session_status() === PHP_SESSION_NONE) {
       <div class="dropdown-menu hidden absolute right-0 mt-2 w-56 bg-white border rounded-md shadow-lg p-4 z-50">
         <h3 class="text-gray-700 font-semibold mb-3">Bonjour, <?= htmlspecialchars($nom_utilisateur) ?></h3>
         <ul class="space-y-2">
-          <li><a href="commandes.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-box"></i> Mes commandes</a></li>
+          <li><a href="mes_achats.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-box"></i> Mes commandes</a></li>
           <li><a href="messages.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-envelope"></i> Messages</a></li>
           <li><a href="favoris.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-heart"></i> Mes favoris</a></li>
         </ul>
@@ -117,4 +134,5 @@ if (session_status() === PHP_SESSION_NONE) {
   <?php endif; ?>
 
 </body>
+
 </html>

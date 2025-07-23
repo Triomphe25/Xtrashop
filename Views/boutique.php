@@ -18,9 +18,17 @@ $conn = $db->connect();
 </head>
 <body>
 
+<?php
+// ✅ Inclure header.php s'il existe
+if (file_exists("header.php")) {
+    require_once "header.php";
+}
+?>
+
 <section class="product_list">
 <?php
 $query = isset($_GET['query']) ? htmlspecialchars($_GET['query']) : '';
+$cat_id = isset($_GET['cat_id']) ? intval($_GET['cat_id']) : null;
 
 if (!empty($query)) {
     // Recherche par nom
@@ -32,6 +40,21 @@ if (!empty($query)) {
     ");
     $stmt->execute(['query' => '%' . $query . '%']);
     echo "<h2>Résultats pour : <strong>$query</strong></h2>";
+} elseif ($cat_id) {
+    // Filtrage par catégorie
+    $stmt = $conn->prepare("
+        SELECT p.* 
+        FROM produits p
+        JOIN stock s ON p.id = s.produit_id
+        WHERE s.quantite > 0 AND p.id_categorie = :cat_id
+    ");
+    $stmt->execute(['cat_id' => $cat_id]);
+
+    // Récupérer le nom de la catégorie pour l'affichage
+    $cat_stmt = $conn->prepare("SELECT nom FROM categories WHERE id = ?");
+    $cat_stmt->execute([$cat_id]);
+    $categorie = $cat_stmt->fetchColumn();
+    echo "<h2>Catégorie : <strong>" . htmlspecialchars($categorie) . "</strong></h2>";
 } else {
     // Affichage par défaut : tous les produits avec stock > 0
     $stmt = $conn->prepare("
@@ -74,26 +97,12 @@ if ($produits) {
 ?>
 </section>
 
+<?php
+// ✅ Inclure footer.php s'il existe
+if (file_exists("footer.php")) {
+    require_once "footer.php";
+}
+?>
+
 </body>
 </html>
-
-<script>
-  const input = document.getElementById('searchInput');
-  const productList = document.querySelector('.product_list');
-
-  input.addEventListener('keyup', () => {
-    const query = input.value;
-
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "search_ajax.php", true);
-    xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-
-    xhr.onload = () => {
-      if (xhr.status === 200) {
-        productList.innerHTML = xhr.responseText;
-      }
-    };
-
-    xhr.send("query=" + encodeURIComponent(query));
-  });
-</script>

@@ -50,10 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($stmt->rowCount() === 1) {
             $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            $_SESSION['id'] = $data['id'];
-            $_SESSION['nom'] = $data['nom'];
-            $_SESSION['email'] = $data['email'];
-            $_SESSION['role'] = $data['role'];
+            // ✅ Correction ici : stocker toutes les infos dans $_SESSION['user']
+            $_SESSION['user'] = [
+                'id' => $data['id'],
+                'nom' => $data['nom'],
+                'email' => $data['email'],
+                'role' => $data['role']
+            ];
 
             // Rediriger selon le rôle
             if ($data['role'] === 'admin') {
