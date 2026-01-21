@@ -1,21 +1,23 @@
     <?php
+
+
     $page_title = "Liste des commandes";
 
-    ob_start();
-    ini_set('display_errors', 1);
-    error_reporting(E_ALL);
+    // ob_start();
+    // ini_set('display_errors', 1);
+    // error_reporting(E_ALL);
 
     // ✅ Démarrer la session avant toute sortie
     session_start();
 
-    if (!isset($_SESSION['user'])) {
+    if (!isset($_SESSION['id'])) {
         // Redirection avec message de sécurité
         header("Location: ../login.php?message=veuillez-vous-connecter");
         exit;
     }
 
-    $user = $_SESSION['user'];
-    $userId = $user['id'];
+    $user_id = $_SESSION['id'];
+    // $userId = $user['id'];
 
     // ✅ Récupérer les infos de l'utilisateur connecté
     // $user = $_SESSION['user'];
@@ -35,7 +37,7 @@
         GROUP BY a.id
         ORDER BY a.date_achat DESC
     ");
-    $stmt->execute([':id_user' => $userId]);
+    $stmt->execute([':id_user' => $user_id]);
     $commandes = $stmt->fetchAll(PDO::FETCH_ASSOC);
     ?>
 
@@ -47,7 +49,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <script src="https://cdn.tailwindcss.com"></script>
     </head>
-    <body class="bg-gray-100 p-4 sm:p-6 min-h-screen">
+    <body >
+    <?php
+         require 'header.php';
+    ?>
 
         <div class="max-w-6xl mx-auto">
             <h1 class="text-2xl sm:text-3xl font-bold mb-6 text-center sm:text-left">Mes Commandes</h1>
@@ -91,11 +96,13 @@
 
             <!-- Lien retour -->
             <div class="mt-6 text-center sm:text-left">
-                <a href="liste_produits.php" class="text-blue-600 hover:underline">&larr; Retour à la boutique</a>
+                <a href="index.php" class="text-blue-600 hover:underline">&larr; Retour à la boutique</a>
             </div>
+
+        
         </div>
 
-    <?php
-    $page_content = ob_get_clean();
-    require 'admin_layout.php'; // ✅ Ou 'client_layout.php' selon le rôle
-    ?>
+            <?php require 'footer.php'; ?>
+        
+
+  

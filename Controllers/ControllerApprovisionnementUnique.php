@@ -38,7 +38,7 @@ try {
 
     $conn->commit();
 
-    echo "<script>alert('Approvisionnement effectué avec succès !'); window.location.href = 'liste_produits.php';</script>";
+    echo "<script>alert('Approvisionnement effectué avec succès !'); window.location.href = '../Views/liste_produits.php';</script>";
     exit();
 
 } catch (Exception $e) {

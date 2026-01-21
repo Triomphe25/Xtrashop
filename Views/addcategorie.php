@@ -3,7 +3,7 @@
 
 
 <?php
-  $page_title = "Ajouter un produit";
+  $page_title = "Ajoute des categories";
 
 ob_start();
 ?>

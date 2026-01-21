@@ -23,7 +23,7 @@ class StockController {
 
                 echo "<script>
                     alert('✅ Produit approvisionné avec succès.');
-                    window.location.href = '../Views/admin/liststock.php';
+                    window.location.href = '../Views/liste_produits.php';
                 </script>";
 
             } catch (Exception $e) {

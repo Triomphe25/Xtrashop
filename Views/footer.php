@@ -37,6 +37,6 @@
   </div>
 
   <div class="border-t border-gray-700 text-center py-4 text-sm">
-    &copy; 2025 Alibaba Clone. Tous droits réservés.
+    &copy; 2025 XtraShop. Tous droits réservés.
   </div>
 </footer>
