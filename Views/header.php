@@ -23,7 +23,12 @@ if (session_status() === PHP_SESSION_NONE) {
 
 <body class="bg-gray-100">
 
-  <?php $count = array_sum($_SESSION['panier'] ?? []); ?>
+  <?php 
+  $count = array_sum($_SESSION['panier'] ?? []);
+  $isLoggedIn = isset($_SESSION['id']);
+  $nom_utilisateur = $_SESSION['prenom'] ?? $_SESSION['nom'] ?? '';
+  $initiale = $nom_utilisateur ? strtoupper(substr($nom_utilisateur, 0, 1)) : '';
+  ?>
 
   <!-- Barre de navigation -->
   <header class="bg-white shadow-md fixed top-0 left-0 w-full z-40">
@@ -44,94 +49,102 @@ if (session_status() === PHP_SESSION_NONE) {
       </div>
 
       <!-- Icônes -->
-      <div class="flex items-center space-x-4">
-
-        <!-- Connexion/Déconnexion -->
-        <?php if (isset($_SESSION['id'])): ?>
-          <a href="../Controllers/deconnexioncontroller.php" class="text-gray-700 hover:text-orange-500 text-sm">
-            <i class="fas fa-sign-out-alt"></i> Déconnexion
-          </a>
-        <?php else: ?>
-          <a href="connexion.php" class="text-gray-700 hover:text-orange-500 text-sm">
-            <i class="fas fa-user"></i> Connexion
-          </a>
-        <?php endif; ?>
-
-        <!-- Favoris -->
-        <a href="#" class="text-gray-700 hover:text-orange-500 text-lg">
-          <i class="fas fa-heart"></i>
-        </a>
-
-        <!-- Panier -->
-        <div class="relative">
-          <a href="panier.php" class="text-gray-700 hover:text-orange-500 text-xl">
-            <i class="fas fa-shopping-cart"></i>
-          </a>
-          <?php if ($count > 0): ?>
-            <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
-              <?= $count ?>
-            </span>
+      <div class="flex items-center space-x-6">
+        
+        <!-- SECTION PROFIL (à gauche) -->
+        <div class="flex items-center space-x-2">
+          <?php if ($isLoggedIn && $nom_utilisateur): ?>
+            <!-- Utilisateur connecté : Cercle profil avec menu déroulant -->
+            <div class="dropdown relative">
+              <button class="w-9 h-9 flex items-center justify-center rounded-full 
+                            bg-orange-500 text-white font-bold text-sm shadow hover:bg-orange-600 
+                            transition-all focus:outline-none">
+                <?= $initiale ?>
+              </button>
+              
+              <!-- Menu déroulant profil -->
+              <div class="dropdown-menu hidden absolute right-0 mt-2 w-56 bg-white border rounded-md shadow-lg p-4 z-50">
+                <h3 class="text-gray-700 font-semibold mb-3">Bonjour, <?= htmlspecialchars($nom_utilisateur) ?></h3>
+                <ul class="space-y-2">
+                  <li><a href="mes_achats.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-box"></i> Mes commandes</a></li>
+                  <li><a href="messages.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-envelope"></i> Messages</a></li>
+                  <li><a href="favoris.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-heart"></i> Mes favoris</a></li>
+                  <li><hr class="my-2"></li>
+                  <li><a href="../Controllers/deconnexioncontroller.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+                </ul>
+              </div>
+            </div>
+            
+            <!-- Lien déconnexion visible -->
+            <a href="../Controllers/deconnexioncontroller.php" class="text-gray-700 hover:text-orange-500 text-sm whitespace-nowrap">
+              <i class="fas fa-sign-out-alt mr-1"></i> Déconnexion
+            </a>
+            
+          <?php else: ?>
+            <!-- Utilisateur non connecté : Lien connexion -->
+            <a href="connexion.php" class="text-gray-700 hover:text-orange-500 text-sm whitespace-nowrap">
+              <i class="fas fa-user mr-1"></i> Connexion
+            </a>
           <?php endif; ?>
         </div>
+
+        <!-- SÉPARATEUR (toujours visible) -->
+        <span class="text-gray-300 text-xl">|</span>
+
+        <!-- SECTION PANIER (toujours visible) -->
+        <div class="flex items-center space-x-4">
+          <!-- Favoris -->
+          <a href="favoris.php" class="text-gray-700 hover:text-orange-500 text-lg">
+            <i class="fas fa-heart"></i>
+          </a>
+
+          <!-- Panier -->
+          <div class="relative">
+            <a href="panier.php" class="text-gray-700 hover:text-orange-500 text-xl">
+              <i class="fas fa-shopping-cart"></i>
+            </a>
+            <?php if ($count > 0): ?>
+              <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
+                <?= $count ?>
+              </span>
+            <?php endif; ?>
+          </div>
+        </div>
+        
       </div>
     </div>
 
     <!-- Menu Catégories -->
-   <?php
-require_once '../config/Database.php';
-$db = new Database();
-$conn = $db->connect();
+    <?php
+    require_once '../config/Database.php';
+    $db = new Database();
+    $conn = $db->connect();
 
-// Récupérer uniquement les catégories avec des produits en stock
-$categories = $conn->query("
-  SELECT c.id, c.nom
-  FROM categories c
-  JOIN produits p ON c.id = p.id_categorie
-  JOIN stock s ON p.id = s.produit_id
-  WHERE s.quantite > 0
-  GROUP BY c.id, c.nom
-")->fetchAll(PDO::FETCH_ASSOC);
-?>
+    // Récupérer uniquement les catégories avec des produits en stock
+    $categories = $conn->query("
+      SELECT c.id, c.nom
+      FROM categories c
+      JOIN produits p ON c.id = p.id_categorie
+      JOIN stock s ON p.id = s.produit_id
+      WHERE s.quantite > 0
+      GROUP BY c.id, c.nom
+    ")->fetchAll(PDO::FETCH_ASSOC);
+    ?>
 
-
-<nav class="bg-orange-500 text-white mt-2">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-4 justify-start">
-    <?php foreach ($categories as $cat): ?>
-      <a href="boutique.php?cat_id=<?= $cat['id'] ?>" class="hover:underline whitespace-nowrap">
-        <?= htmlspecialchars($cat['nom']) ?>
-      </a>
-    <?php endforeach; ?>
-  </div>
-</nav>
+    <nav class="bg-orange-500 text-white mt-2">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-4 justify-start">
+        <?php foreach ($categories as $cat): ?>
+          <a href="boutique.php?cat_id=<?= $cat['id'] ?>" class="hover:underline whitespace-nowrap">
+            <?= htmlspecialchars($cat['nom']) ?>
+          </a>
+        <?php endforeach; ?>
+      </div>
+    </nav>
 
   </header>
 
   <!-- Espace pour éviter que le contenu soit caché -->
   <div class="pt-40"></div>
-
-  <!-- Cercle avec initiale + menu déroulant -->
-  <?php if (isset($_SESSION['prenom']) || isset($_SESSION['nom'])):
-    $nom_utilisateur = $_SESSION['prenom'] ?? $_SESSION['nom'];
-    $initiale = strtoupper(substr($nom_utilisateur, 0, 1));
-  ?>
-    <div class="dropdown fixed top-4 right-4 z-50">
-      <!-- Cercle -->
-      <button class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full 
-                     bg-orange-500 text-white font-bold text-base md:text-lg shadow-lg hover:bg-orange-600 transition-all focus:outline-none">
-        <?= $initiale ?>
-      </button>
-
-      <!-- Menu -->
-      <div class="dropdown-menu hidden absolute right-0 mt-2 w-56 bg-white border rounded-md shadow-lg p-4 z-50">
-        <h3 class="text-gray-700 font-semibold mb-3">Bonjour, <?= htmlspecialchars($nom_utilisateur) ?></h3>
-        <ul class="space-y-2">
-          <li><a href="mes_achats.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-box"></i> Mes commandes</a></li>
-          <li><a href="messages.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-envelope"></i> Messages</a></li>
-          <li><a href="favoris.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-heart"></i> Mes favoris</a></li>
-        </ul>
-      </div>
-    </div>
-  <?php endif; ?>
 
 </body>
 

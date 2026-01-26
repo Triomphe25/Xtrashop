@@ -1,7 +1,9 @@
 <?php
+// Controllers/Cinscription.php (mis à jour)
 session_start();
 require_once '../config/Database.php';
 require_once '../Models/Mutilisateur.php';
+require_once '../Controllers/Ccompte.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['enregistre'])) {
     $nom = trim($_POST['nom']);
@@ -27,27 +29,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['enregistre'])) {
         exit;
     }
 
-    // Déterminer le rôle : admin si nom=admin ET mdp=admin
+    // Déterminer le rôle
     $role = ($nom === 'admin' && $mdp === 'admin') ? 'admin' : 'client';
 
-    // Enregistrer l'utilisateur
+    // Créer l'utilisateur
     $user->setNom($nom);
     $user->setEmail($email);
     $user->setMdp($mdp);
+    $user->setRole($role);
 
-    $query = "INSERT INTO utilisateurs (nom, email, mot_de_passe, role) VALUES (:nom, :email, :mdp, :role)";
-    $stmt = $db->prepare($query);
-    $stmt->bindParam(':nom', $nom);
-    $stmt->bindParam(':email', $email);
-    $stmt->bindParam(':mdp', sha1($mdp)); // ou password_hash pour + sécurisé
-    $stmt->bindParam(':role', $role);
+    $user_id = $user->register_user();
 
-    if ($stmt->execute()) {
-        $_SESSION['alert'] = "Inscription réussie ! Connecte-toi.";
-        header("Location: ../Views/connexion.php");
+    if ($user_id) {
+        // Créer automatiquement un compte bancaire pour l'utilisateur
+        $compteController = new CompteController($db);
+        $compte_id = $compteController->createForNewUser($user_id);
+        
+        if ($compte_id) {
+            $_SESSION['alert'] = "Inscription réussie ! Votre compte bancaire a été créé avec un solde initial.";
+            header("Location: ../Views/connexion.php");
+        } else {
+            $_SESSION['alert'] = "Utilisateur créé mais erreur lors de la création du compte.";
+            header("Location: ../Views/register.php");
+        }
     } else {
         $_SESSION['alert'] = "Erreur lors de l'inscription.";
         header("Location: ../Views/register.php");
     }
+    exit;
 }
 ?>
