@@ -94,9 +94,10 @@ if (isset($_GET['del'])) {
             <?php if ($total > 0): ?>
                 <div class="flex flex-col md:flex-row justify-between items-center mt-6">
                     <h3 class="text-xl font-semibold text-orange-600">Total : <?= number_format($total, 2) ?> €</h3>
-                    <a href="../Controllers/CommanderController.php"
-                       class="mt-4 md:mt-0 px-6 py-3 bg-green-500 text-white rounded hover:bg-green-600 font-medium">
-                        Commander maintenant
+                    <!-- Remplacer l'ancien bouton par celui-ci -->
+                    <a href="../Controllers/valider_commande.php" 
+                    class="w-full bg-orange-500 text-white py-3 px-6 rounded-lg hover:bg-orange-600 transition font-semibold text-center block">
+                        <i class="fas fa-lock mr-2"></i> Valider ma commande
                     </a>
                 </div>
             <?php endif; ?>

@@ -41,10 +41,6 @@ class Compte {
         return $this->type_compte;
     }
 
-    public function getDateCreation() {
-        return $this->date_creation;
-    }
-
     // Setters
     public function setUserId($user_id) {
         $this->user_id = $user_id;
@@ -64,13 +60,9 @@ class Compte {
 
     // Génère un numéro de compte unique
     private function generateAccountNumber() {
-        // Format: FR76-XXXX-YYYY-ZZZZ-XXXX-XXXX-XXX
-        $bank_code = '30003'; // Code banque fictif
-        $branch_code = '00789'; // Code guichet fictif
-        $account_number = str_pad(rand(1, 99999999999), 11, '0', STR_PAD_LEFT);
-        $rib_key = rand(10, 99);
-        
-        return $bank_code . $branch_code . $account_number . $rib_key;
+        $date = date('Ymd');
+        $random = str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
+        return 'BANK-' . $date . '-' . $random;
     }
 
     // Crée un compte pour un utilisateur
@@ -78,7 +70,7 @@ class Compte {
         // Vérifier si l'utilisateur a déjà un compte
         $existing = $this->getByUserId($user_id);
         if (!empty($existing)) {
-            return false; // L'utilisateur a déjà un compte
+            return false;
         }
 
         $this->numero_compte = $this->generateAccountNumber();
@@ -113,15 +105,7 @@ class Compte {
         $stmt->execute();
         
         if ($stmt->rowCount() > 0) {
-            $compte = $stmt->fetch(PDO::FETCH_ASSOC);
-            $this->id = $compte['id'];
-            $this->user_id = $compte['user_id'];
-            $this->numero_compte = $compte['numero_compte'];
-            $this->solde = $compte['solde'];
-            $this->devise = $compte['devise'];
-            $this->type_compte = $compte['type_compte'];
-            $this->date_creation = $compte['date_creation'];
-            return $compte;
+            return $stmt->fetch(PDO::FETCH_ASSOC);
         }
         return null;
     }
@@ -179,29 +163,6 @@ class Compte {
         
         $nouveau_solde = $solde_actuel + $montant;
         return $this->updateSolde($compte_id, $nouveau_solde);
-    }
-
-    // Virement entre comptes
-    public function virement($compte_source, $compte_dest, $montant) {
-        try {
-            $this->conn->beginTransaction();
-            
-            // Débiter le compte source
-            if (!$this->debiter($compte_source, $montant)) {
-                throw new Exception("Solde insuffisant sur le compte source");
-            }
-            
-            // Créditer le compte destination
-            if (!$this->crediter($compte_dest, $montant)) {
-                throw new Exception("Erreur lors du crédit du compte destination");
-            }
-            
-            $this->conn->commit();
-            return true;
-        } catch (Exception $e) {
-            $this->conn->rollBack();
-            return false;
-        }
     }
 }
 ?>

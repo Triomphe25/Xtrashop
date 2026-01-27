@@ -67,6 +67,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <h3 class="text-gray-700 font-semibold mb-3">Bonjour, <?= htmlspecialchars($nom_utilisateur) ?></h3>
                 <ul class="space-y-2">
                   <li><a href="mes_achats.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-box"></i> Mes commandes</a></li>
+                  <li><a href="compte_bancaire.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-credit-card"></i> Mon compte bancaire</a></li>
                   <li><a href="messages.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-envelope"></i> Messages</a></li>
                   <li><a href="favoris.php" class="block text-gray-700 hover:text-orange-500"><i class="fas fa-heart"></i> Mes favoris</a></li>
                   <li><hr class="my-2"></li>
